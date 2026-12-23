@@ -31,7 +31,7 @@ func signTestToken(t *testing.T, secret string) string {
 
 func requestStatus(t *testing.T, api *ApiNote, token string) int {
 	t.Helper()
-	req := httptest.NewRequest(http.MethodGet, "/private", http.NoBody)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/private", http.NoBody)
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
 	}

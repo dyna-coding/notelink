@@ -23,7 +23,7 @@ func generateTypeScriptSchema(name string, schema interface{}) string {
 	isArray := false
 
 	// Handle pointers and slices
-	if typ.Kind() == reflect.Ptr {
+	if typ.Kind() == reflect.Pointer {
 		typ = typ.Elem()
 	}
 	if typ.Kind() == reflect.Slice {
@@ -60,7 +60,7 @@ func generateAllStructs(typ reflect.Type, ts *strings.Builder, seenTypes map[str
 		fieldType := field.Type
 
 		// Handle pointer and slice types
-		if fieldType.Kind() == reflect.Ptr {
+		if fieldType.Kind() == reflect.Pointer {
 			fieldType = fieldType.Elem()
 		}
 		if fieldType.Kind() == reflect.Slice {
@@ -115,7 +115,7 @@ func goTypeToTsType(t reflect.Type) string {
 		return "boolean"
 	case reflect.Slice:
 		return goTypeToTsType(t.Elem()) + "[]"
-	case reflect.Ptr:
+	case reflect.Pointer:
 		return goTypeToTsType(t.Elem())
 	case reflect.Struct:
 		if t.Name() == "" {
@@ -145,7 +145,7 @@ func generateJSONTemplate(schema interface{}) (string, error) {
 // generateJSONFromType recursively creates example JSON data from a reflect.Type
 func generateJSONFromType(t reflect.Type) interface{} {
 	// Handle pointers
-	if t.Kind() == reflect.Ptr {
+	if t.Kind() == reflect.Pointer {
 		return generateJSONFromType(t.Elem())
 	}
 
@@ -201,7 +201,7 @@ func getJSONFieldName(field *reflect.StructField) string {
 // generateExampleValue creates example values based on type and field name
 func generateExampleValue(t reflect.Type, fieldName string) interface{} {
 	// Handle pointers
-	if t.Kind() == reflect.Ptr {
+	if t.Kind() == reflect.Pointer {
 		return generateExampleValue(t.Elem(), fieldName)
 	}
 

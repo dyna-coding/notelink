@@ -163,7 +163,7 @@ func TestValidateParameters(t *testing.T) {
 				return c.SendString("OK")
 			})
 
-			req := httptest.NewRequest("GET", tt.url, http.NoBody)
+			req := httptest.NewRequestWithContext(t.Context(), "GET", tt.url, http.NoBody)
 			for k, v := range tt.headers {
 				req.Header.Set(k, v)
 			}
@@ -276,7 +276,7 @@ func TestValidateRequestBody(t *testing.T) {
 				return c.SendString("OK")
 			})
 
-			req := httptest.NewRequest("POST", "/test", bytes.NewBufferString(tt.body))
+			req := httptest.NewRequestWithContext(t.Context(), "POST", "/test", bytes.NewBufferString(tt.body))
 			req.Header.Set("Content-Type", "application/json")
 
 			resp, err := app.Test(req)
@@ -409,7 +409,7 @@ func TestValidateNestedStruct(t *testing.T) {
 				return c.SendString("OK")
 			})
 
-			req := httptest.NewRequest("POST", "/test", bytes.NewBufferString(tt.body))
+			req := httptest.NewRequestWithContext(t.Context(), "POST", "/test", bytes.NewBufferString(tt.body))
 			req.Header.Set("Content-Type", "application/json")
 
 			resp, err := app.Test(req)
@@ -496,7 +496,7 @@ func TestValidateArrayOfStructs(t *testing.T) {
 				return c.SendString("OK")
 			})
 
-			req := httptest.NewRequest("POST", "/test", bytes.NewBufferString(tt.body))
+			req := httptest.NewRequestWithContext(t.Context(), "POST", "/test", bytes.NewBufferString(tt.body))
 			req.Header.Set("Content-Type", "application/json")
 
 			resp, err := app.Test(req)

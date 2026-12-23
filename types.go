@@ -4,20 +4,21 @@ import "github.com/gofiber/fiber/v3"
 
 // Config holds the API documentation configuration
 type Config struct {
-	Title                string
-	Description          string
-	Version              string
-	Host                 string
-	BasePath             string
-	AuthToken            string // Optional token pre-filled in the custom docs page. Only used when DocsMiddleware is set, because everyone who can open the page can read it
-	DocsUI               string // UI to use for /api-docs endpoint: "scalar" (default) or "swagger"
-	EnableValidation     bool   // Enable server-side validation (default: true)
-	StrictTypeValidation bool   // Strict type checking vs coercion (default: false)
-	DisableDocs          bool   // Do not serve anything under /api-docs, e.g. in production (default: false)
-	EnableDebugRoutes    bool   // Serve /api-docs/metrics and /api-docs/indent (default: false)
+	Title       string
+	Description string
+	Version     string
+	Host        string
+	BasePath    string
+	AuthToken   string // Optional token pre-filled in the custom docs page. Only used when DocsMiddleware is set, because everyone who can open the page can read it
+	DocsUI      string // UI to use for /api-docs endpoint: "scalar" (default) or "swagger"
 
 	// DocsMiddleware runs before every /api-docs route. Use it to require authentication.
 	DocsMiddleware []fiber.Handler
+
+	EnableValidation     bool // Enable server-side validation (default: true)
+	StrictTypeValidation bool // Strict type checking vs coercion (default: false)
+	DisableDocs          bool // Do not serve anything under /api-docs, e.g. in production (default: false)
+	EnableDebugRoutes    bool // Serve /api-docs/metrics and /api-docs/indent (default: false)
 }
 
 // Parameter represents an API parameter

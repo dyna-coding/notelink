@@ -125,14 +125,15 @@ func (an *ApiNote) registerDocsRoutes() {
 	}
 
 	app.Get("/api-docs", func(c fiber.Ctx) error {
-		// Default to Scalar if DocsUI is empty or explicitly set to "scalar"
-		if an.config.DocsUI == "" || an.config.DocsUI == "scalar" {
+		switch an.config.DocsUI {
+		case "", "scalar":
 			return an.ScalarUIHandler()(c)
-		} else if an.config.DocsUI == "swagger" {
+		case "swagger":
 			return an.SwaggerUIHandler()(c)
+		default:
+			// Fallback to original HTML handler for any other value
+			return an.Handler()(c)
 		}
-		// Fallback to original HTML handler for any other value
-		return an.Handler()(c)
 	})
 
 	if an.config.EnableDebugRoutes {

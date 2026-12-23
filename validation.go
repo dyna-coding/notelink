@@ -90,7 +90,7 @@ func ValidateRequestBody(c fiber.Ctx, schema interface{}) error {
 
 	// Validate against schema using reflection
 	schemaType := reflect.TypeOf(schema)
-	if schemaType.Kind() == reflect.Ptr {
+	if schemaType.Kind() == reflect.Pointer {
 		schemaType = schemaType.Elem()
 	}
 
@@ -172,7 +172,7 @@ func validateStruct(data map[string]interface{}, schemaType reflect.Type) []Vali
 		// Check if field is required (not pointer, no omitempty)
 		jsonTag := field.Tag.Get("json")
 		isOmitEmpty := strings.Contains(jsonTag, "omitempty")
-		isPointer := field.Type.Kind() == reflect.Ptr
+		isPointer := field.Type.Kind() == reflect.Pointer
 		isRequired := !isOmitEmpty && !isPointer
 
 		value, exists := data[jsonName]
@@ -201,7 +201,7 @@ func validateStruct(data map[string]interface{}, schemaType reflect.Type) []Vali
 // validateFieldType validates the type of a field value
 func validateFieldType(value interface{}, expectedType reflect.Type, fieldName string) *ValidationError {
 	// Handle pointers
-	if expectedType.Kind() == reflect.Ptr {
+	if expectedType.Kind() == reflect.Pointer {
 		expectedType = expectedType.Elem()
 	}
 

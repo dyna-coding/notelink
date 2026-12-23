@@ -50,7 +50,7 @@ func BenchmarkValidateParametersSmall(b *testing.B) {
 		return c.SendString("OK")
 	})
 
-	req := httptest.NewRequest("GET", "/test?id=123&name=test", http.NoBody)
+	req := httptest.NewRequestWithContext(b.Context(), "GET", "/test?id=123&name=test", http.NoBody)
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
@@ -84,7 +84,7 @@ func BenchmarkValidateParametersLarge(b *testing.B) {
 		return c.SendString("OK")
 	})
 
-	req := httptest.NewRequest("GET", "/test?id=123&name=john&email=john@example.com&age=25&active=true&score=95.5", http.NoBody)
+	req := httptest.NewRequestWithContext(b.Context(), "GET", "/test?id=123&name=john&email=john@example.com&age=25&active=true&score=95.5", http.NoBody)
 	req.Header.Set("token", "abc123")
 	req.Header.Set("api-key", "key456")
 
@@ -113,7 +113,7 @@ func BenchmarkValidateRequestBodySimple(b *testing.B) {
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		req := httptest.NewRequest("POST", "/test", bytes.NewBufferString(body))
+		req := httptest.NewRequestWithContext(b.Context(), "POST", "/test", bytes.NewBufferString(body))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {
@@ -154,7 +154,7 @@ func BenchmarkValidateRequestBodyNested(b *testing.B) {
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		req := httptest.NewRequest("POST", "/test", bytes.NewBufferString(body))
+		req := httptest.NewRequestWithContext(b.Context(), "POST", "/test", bytes.NewBufferString(body))
 		req.Header.Set("Content-Type", "application/json")
 		resp, err := app.Test(req)
 		if err != nil {

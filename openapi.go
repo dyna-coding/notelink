@@ -309,7 +309,7 @@ func generateJSONSchema(name string, schema interface{}) (mainSchema *JSONSchema
 	}
 
 	// Handle pointers and slices at the top level
-	if typ.Kind() == reflect.Ptr {
+	if typ.Kind() == reflect.Pointer {
 		typ = typ.Elem()
 	}
 
@@ -317,7 +317,7 @@ func generateJSONSchema(name string, schema interface{}) (mainSchema *JSONSchema
 	if typ.Kind() == reflect.Slice {
 		typ = typ.Elem()
 		isArray = true
-		if typ.Kind() == reflect.Ptr {
+		if typ.Kind() == reflect.Pointer {
 			typ = typ.Elem()
 		}
 	}
@@ -345,12 +345,12 @@ func generateJSONSchema(name string, schema interface{}) (mainSchema *JSONSchema
 
 // collectComponentSchemas recursively collects all nested struct schemas
 func collectComponentSchemas(typ reflect.Type, schemas map[string]*JSONSchema) {
-	if typ.Kind() == reflect.Ptr {
+	if typ.Kind() == reflect.Pointer {
 		typ = typ.Elem()
 	}
 	if typ.Kind() == reflect.Slice {
 		typ = typ.Elem()
-		if typ.Kind() == reflect.Ptr {
+		if typ.Kind() == reflect.Pointer {
 			typ = typ.Elem()
 		}
 	}
@@ -374,12 +374,12 @@ func collectComponentSchemas(typ reflect.Type, schemas map[string]*JSONSchema) {
 		field := typ.Field(i)
 		fieldType := field.Type
 
-		if fieldType.Kind() == reflect.Ptr {
+		if fieldType.Kind() == reflect.Pointer {
 			fieldType = fieldType.Elem()
 		}
 		if fieldType.Kind() == reflect.Slice {
 			fieldType = fieldType.Elem()
-			if fieldType.Kind() == reflect.Ptr {
+			if fieldType.Kind() == reflect.Pointer {
 				fieldType = fieldType.Elem()
 			}
 		}
@@ -420,7 +420,7 @@ func structToJSONSchema(typ reflect.Type, name string, componentSchemas map[stri
 		// Check if field is required (not a pointer and no omitempty tag)
 		jsonTag := field.Tag.Get("json")
 		isOmitEmpty := strings.Contains(jsonTag, "omitempty")
-		isPointer := field.Type.Kind() == reflect.Ptr
+		isPointer := field.Type.Kind() == reflect.Pointer
 
 		if !isOmitEmpty && !isPointer {
 			schema.Required = append(schema.Required, fieldName)
@@ -438,7 +438,7 @@ func structToJSONSchema(typ reflect.Type, name string, componentSchemas map[stri
 // fieldToJSONSchema converts a field type to JSON Schema
 func fieldToJSONSchema(t reflect.Type, fieldName string, componentSchemas map[string]*JSONSchema) *JSONSchema {
 	// Handle pointers
-	if t.Kind() == reflect.Ptr {
+	if t.Kind() == reflect.Pointer {
 		schema := fieldToJSONSchema(t.Elem(), fieldName, componentSchemas)
 		schema.Nullable = true
 		return schema

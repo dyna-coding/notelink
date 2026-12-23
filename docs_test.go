@@ -12,7 +12,7 @@ import (
 
 func getDocs(t *testing.T, config *Config, path string) (status int, body string) {
 	t.Helper()
-	resp, err := NewApiNote(config, testSecret).Fiber().Test(httptest.NewRequest(http.MethodGet, path, http.NoBody))
+	resp, err := NewApiNote(config, testSecret).Fiber().Test(httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, http.NoBody))
 	if err != nil {
 		t.Fatalf("request failed: %v", err)
 	}
@@ -28,22 +28,22 @@ func TestDocsRouteAccess(t *testing.T) {
 	deny := []fiber.Handler{func(c fiber.Ctx) error { return c.SendStatus(http.StatusUnauthorized) }}
 	tests := []struct {
 		name   string
-		config Config
 		path   string
+		config Config
 		want   int
 	}{
-		{"docs on by default", Config{}, "/api-docs", http.StatusOK},
-		{"spec on by default", Config{}, "/api-docs/openapi.json", http.StatusOK},
-		{"metrics off by default", Config{}, "/api-docs/metrics", http.StatusNotFound},
-		{"route list off by default", Config{}, "/api-docs/indent", http.StatusNotFound},
-		{"metrics enabled", Config{EnableDebugRoutes: true}, "/api-docs/metrics", http.StatusOK},
-		{"route list enabled", Config{EnableDebugRoutes: true}, "/api-docs/indent", http.StatusOK},
-		{"docs disabled", Config{DisableDocs: true}, "/api-docs", http.StatusNotFound},
-		{"spec disabled", Config{DisableDocs: true}, "/api-docs/openapi.json", http.StatusNotFound},
-		{"docs protected", Config{DocsMiddleware: deny}, "/api-docs", http.StatusUnauthorized},
-		{"docs protected, other case", Config{DocsMiddleware: deny}, "/API-DOCS/", http.StatusUnauthorized},
-		{"spec protected", Config{DocsMiddleware: deny}, "/api-docs/openapi.json", http.StatusUnauthorized},
-		{"metrics protected", Config{DocsMiddleware: deny, EnableDebugRoutes: true}, "/api-docs/metrics", http.StatusUnauthorized},
+		{"docs on by default", "/api-docs", Config{}, http.StatusOK},
+		{"spec on by default", "/api-docs/openapi.json", Config{}, http.StatusOK},
+		{"metrics off by default", "/api-docs/metrics", Config{}, http.StatusNotFound},
+		{"route list off by default", "/api-docs/indent", Config{}, http.StatusNotFound},
+		{"metrics enabled", "/api-docs/metrics", Config{EnableDebugRoutes: true}, http.StatusOK},
+		{"route list enabled", "/api-docs/indent", Config{EnableDebugRoutes: true}, http.StatusOK},
+		{"docs disabled", "/api-docs", Config{DisableDocs: true}, http.StatusNotFound},
+		{"spec disabled", "/api-docs/openapi.json", Config{DisableDocs: true}, http.StatusNotFound},
+		{"docs protected", "/api-docs", Config{DocsMiddleware: deny}, http.StatusUnauthorized},
+		{"docs protected, other case", "/API-DOCS/", Config{DocsMiddleware: deny}, http.StatusUnauthorized},
+		{"spec protected", "/api-docs/openapi.json", Config{DocsMiddleware: deny}, http.StatusUnauthorized},
+		{"metrics protected", "/api-docs/metrics", Config{DocsMiddleware: deny, EnableDebugRoutes: true}, http.StatusUnauthorized},
 	}
 	for i := range tests {
 		tt := &tests[i]

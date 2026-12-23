@@ -893,7 +893,7 @@ func (an *ApiNote) generateHTML() string {
 	for _, endpoint := range an.endpoints {
 		version := getVersion(endpoint.Path)
 		segments := strings.Split(strings.Trim(endpoint.Path, "/"), "/")
-		var versionIdx int = -1
+		versionIdx := -1
 		for i, seg := range segments {
 			if strings.HasPrefix(seg, "v") && len(seg) > 1 {
 				versionIdx = i
@@ -951,7 +951,7 @@ func (an *ApiNote) generateHTML() string {
 	var renderSegments func(node *SegmentNode, depth int, groupClass string)
 	renderSegments = func(node *SegmentNode, depth int, groupClass string) {
 		// Sort children (segments)
-		var segmentNames []string
+		segmentNames := make([]string, 0, len(node.Children))
 		for name := range node.Children {
 			segmentNames = append(segmentNames, name)
 		}
@@ -973,7 +973,7 @@ func (an *ApiNote) generateHTML() string {
 				}
 
 				// Sort full paths
-				var fullPaths []string
+				fullPaths := make([]string, 0, len(pathGroups))
 				for fullPath := range pathGroups {
 					fullPaths = append(fullPaths, fullPath)
 				}
@@ -1026,7 +1026,7 @@ func (an *ApiNote) generateHTML() string {
                     <div class="responses">
                         <h4>Responses:</h4>`)
 
-						var codes []string
+						codes := make([]string, 0, len(endpoint.Responses))
 						for code := range endpoint.Responses {
 							codes = append(codes, code)
 						}
@@ -1062,9 +1062,10 @@ func (an *ApiNote) generateHTML() string {
 
 						for _, param := range endpoint.Parameters {
 							inputType := "text"
-							if param.Type == "number" {
+							switch param.Type {
+							case "number":
 								inputType = "number"
-							} else if param.Type == "file" {
+							case "file":
 								inputType = "file"
 							}
 							requiredAttr := ""
