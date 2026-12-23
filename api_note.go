@@ -18,7 +18,13 @@
 //
 //	config := notelink.Config{Title: "My API", Host: "localhost:8080"}
 //	api := notelink.NewApiNote(&config, "secret-key")
-//	api.DocumentedRoute("GET", "/api/v1/hello", "Say hello", map[string]string{"200": "Success"}, handler, nil)
+//	err := api.DocumentedRoute(&notelink.DocumentedRouteInput{
+//	    Method:      "GET",
+//	    Path:        "/api/v1/hello",
+//	    Description: "Say hello",
+//	    Responses:   map[string]string{"200": "Success"},
+//	    Handler:     handler,
+//	})
 //	api.Listen()
 package notelink
 
@@ -210,7 +216,7 @@ func (an *ApiNote) UseCustomAuth(middleware ...fiber.Handler) {
 //
 // Example usage:
 //
-//	api.DocumentedRoute(notelink.DocumentedRouteInput{
+//	err := api.DocumentedRoute(&notelink.DocumentedRouteInput{
 //	    Method:      "POST",
 //	    Path:        "/v3/users",
 //	    Description: "Create a new user (Authenticated)",
@@ -382,7 +388,7 @@ func (an *ApiNote) Handler() fiber.Handler {
 //
 // Example usage:
 //
-//	api.Use(api.JWTMiddleware())
+//	api.UseJWT()
 func (an *ApiNote) JWTMiddleware() fiber.Handler {
 	return func(c fiber.Ctx) error {
 		if an.jwtSecret == "" {

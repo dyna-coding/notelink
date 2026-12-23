@@ -29,9 +29,8 @@ go get github.com/dyna-coding/notelink
 Notelink requires the following dependencies:
 ```go
 require (
-	github.com/gofiber/fiber/v2 v2.52.9
-	github.com/golang-jwt/jwt/v5 v5.2.2
-    github.com/joho/godotenv v1.5.1 // optional, for .env support
+	github.com/gofiber/fiber/v3 v3.8.0
+	github.com/joho/godotenv v1.5.1 // optional, for .env support
 )
 ```
 Run `go mod tidy` to install them.
@@ -50,7 +49,7 @@ import (
 	"os"
 
 	"github.com/dyna-coding/notelink"
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 	"github.com/joho/godotenv"
 )
 
@@ -81,11 +80,11 @@ func main() {
 
 	api := notelink.NewApiNote(&config, jwtSecret)
 
-	// Apply JWT middleware to require authentication for the endpoint
-	// api.Use(api.JWTMiddleware())
+	// Uncomment to require a JWT for all routes registered after this line
+	// api.UseJWT()
 
 	// Define the handler
-	handler := func(c *fiber.Ctx) error {
+	handler := func(c fiber.Ctx) error {
 		users := []UserResponse{
 			{ID: 1, Name: "John", Email: "john@example.com"},
 		}
@@ -93,7 +92,7 @@ func main() {
 	}
 
 	// Register the route using DocumentedRouteInput
-	api.DocumentedRoute(notelink.DocumentedRouteInput{
+	err := api.DocumentedRoute(&notelink.DocumentedRouteInput{
 		Method:      "GET",
 		Path:        "/v1/users",
 		Description: "List users",
@@ -114,6 +113,9 @@ func main() {
 		SchemasRequest:  nil,              // No request body for GET
 		SchemasResponse: []UserResponse{}, // Response schema
 	})
+	if err != nil {
+		log.Fatalf("Failed to register route: %v", err)
+	}
 
 	// Start the server
 	if err := api.Listen(); err != nil {
@@ -123,9 +125,9 @@ func main() {
 ```
 
 ## Configuration
-Create a `.env` file for sensitive data:
+Create a `.env` file for sensitive data, and keep it out of version control:
 ```text
-JWT_SECRET=your-secure-secret-key
+JWT_SECRET=<output of: openssl rand -base64 32>
 ```
 ## Running the Application
 ```go
