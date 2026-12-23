@@ -9,10 +9,15 @@ type Config struct {
 	Version              string
 	Host                 string
 	BasePath             string
-	AuthToken            string // Optional authorization token (e.g., Bearer token)
+	AuthToken            string // Optional token pre-filled in the custom docs page. Only used when DocsMiddleware is set, because everyone who can open the page can read it
 	DocsUI               string // UI to use for /api-docs endpoint: "scalar" (default) or "swagger"
 	EnableValidation     bool   // Enable server-side validation (default: true)
 	StrictTypeValidation bool   // Strict type checking vs coercion (default: false)
+	DisableDocs          bool   // Do not serve anything under /api-docs, e.g. in production (default: false)
+	EnableDebugRoutes    bool   // Serve /api-docs/metrics and /api-docs/indent (default: false)
+
+	// DocsMiddleware runs before every /api-docs route. Use it to require authentication.
+	DocsMiddleware []fiber.Handler
 }
 
 // Parameter represents an API parameter

@@ -1,6 +1,6 @@
 # Notelink
 
-![Go Version](https://img.shields.io/badge/Go-1.21+-00ADD8.svg)
+![Go Version](https://img.shields.io/badge/Go-1.26+-00ADD8.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 ![Build Status](https://img.shields.io/badge/Build-Passing-brightgreen.svg)
 
@@ -68,7 +68,7 @@ func main() {
 
 	jwtSecret := os.Getenv("JWT_SECRET")
 	if jwtSecret == "" {
-		jwtSecret = "my-secret-key"
+		log.Fatal("JWT_SECRET environment variable is required")
 	}
 
 	config := notelink.Config{

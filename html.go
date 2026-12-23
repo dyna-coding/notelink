@@ -54,6 +54,12 @@ func escapeHTML(s string) string {
 func (an *ApiNote) generateHTML() string {
 	var html strings.Builder
 
+	// Only put the token in the page when access to the page is restricted
+	authToken := ""
+	if len(an.config.DocsMiddleware) > 0 {
+		authToken = an.config.AuthToken
+	}
+
 	html.WriteString(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -64,7 +70,7 @@ func (an *ApiNote) generateHTML() string {
     <link rel="shortcut icon" href="/icon.png">
     <link rel="apple-touch-icon" href="/icon.png">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" rel="stylesheet">
     <title>` + escapeHTML(an.config.Title) + `</title>
     <style>
         :root {
@@ -836,18 +842,17 @@ func (an *ApiNote) generateHTML() string {
     </style>
     
     <!-- CodeMirror for JSON editing -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/default.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/javascript/javascript.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/lint/lint.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/lint/json-lint.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/closebrackets.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/matchbrackets.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/fold/foldcode.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/fold/foldgutter.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/fold/brace-fold.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsonlint/1.6.0/jsonlint.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css" integrity="sha384-zaeBlB/vwYsDRSlFajnDd7OydJ0cWk+c2OWybl3eSUf6hW2EbhlCsQPqKr3gkznT" crossorigin="anonymous">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js" integrity="sha384-oG4CsOtmTEhYO9bKzsYPGRJyqcREeEElY9hokeI8NndemZlK5k6d+0LX0xY5HObE" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/javascript/javascript.min.js" integrity="sha384-GHJLnpZzGc3pb4XNAzSJ2+9J/GoKgrz2rNCBKsVvOBnoGGg4GqefzD7vMpZ2u+BI" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/lint/lint.min.js" integrity="sha384-z6wWjgm+YH/qPlfTUJvWyxEolQDbL9m6f0ntnUy4eiMQg9Y3dxU29hK4wfGOeeEM" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/lint/json-lint.min.js" integrity="sha384-ve6UxCoEcggliYcKe6G0Uty2sG66LtmFcH7JaDIl63klUMFjpIYntbfzE4H/X9SP" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/closebrackets.min.js" integrity="sha384-DNqIye6rfKRtN+vwR5dkAhqGF/rLXBrlrhJKOGoXzebJr0OmV+jt3F+5sFt612uS" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/matchbrackets.min.js" integrity="sha384-4FFR2Zsl+2ounmk6Y0I5E0QQtdGbG5FxW9GvmWiFWfUNh7JjaMJPajW7SlVUZErU" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/fold/foldcode.min.js" integrity="sha384-6V8CzQ3NQAXURqSxMg2EnCTK79Y7ckV23bnFl8TaTfCEPOWH39tBKtcEC4j/b3JR" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/fold/foldgutter.min.js" integrity="sha384-P6e2N4UDKNhWGw6wJUK32JO8xOH+6CLiXa/POwmDxE5rBafTb5KrGAGa7F+6AU+o" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/fold/brace-fold.min.js" integrity="sha384-T4+J3fwDgaL4yb4x3vpMGE0pLHGNXmqzvUeNL+DY2tVIIookhthDrNa2cvwo5KbE" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsonlint/1.6.0/jsonlint.min.js" integrity="sha384-+tmlblMfLbNR4Vm15tH5TKOKcCGoMrLImHQUBf0WSFWEbqahdnjQA8AggeqQEQy8" crossorigin="anonymous"></script>
     
 </head>
 <body>
@@ -861,7 +866,7 @@ func (an *ApiNote) generateHTML() string {
         <div class="auth-section">
             <h2><i class="fas fa-key"></i> Authorize</h2>
             <div class="auth-input-group">
-                <input type="text" id="auth-token" placeholder="Enter JWT Bearer Token (e.g., Bearer eyJ...)" value="` + escapeHTML(an.config.AuthToken) + `">
+                <input type="text" id="auth-token" placeholder="Enter JWT Bearer Token (e.g., Bearer eyJ...)" value="` + escapeHTML(authToken) + `">
                 <button onclick="setAuthToken()">Set Token</button>
             </div>
         </div>
@@ -1155,7 +1160,7 @@ func (an *ApiNote) generateHTML() string {
 
 	html.WriteString(`
         <script>
-            let authToken = '` + escapeJavaScript(an.config.AuthToken) + `';
+            let authToken = '` + escapeJavaScript(authToken) + `';
 
             if (!authToken) {
                 const storedToken = localStorage.getItem('authToken');

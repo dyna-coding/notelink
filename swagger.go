@@ -33,7 +33,7 @@ func (an *ApiNote) generateSwaggerHTML() string {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>` + an.config.Title + ` - Swagger UI</title>
     <link rel="icon" type="image/png" sizes="32x32" href="/icon.png">
-    <link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui.css">
+    <link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui.css" integrity="sha384-+yyzNgM3K92sROwsXxYCxaiLWxWJ0G+v/9A+qIZ2rgefKgkdcmJI+L601cqPD/Ut" crossorigin="anonymous">
     <style>
         body {
             margin: 0;
@@ -50,8 +50,8 @@ func (an *ApiNote) generateSwaggerHTML() string {
 <body>
     <div id="swagger-ui"></div>
 
-    <script src="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui-bundle.js"></script>
-    <script src="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui-standalone-preset.js"></script>
+    <script src="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui-bundle.js" integrity="sha384-qn5tagrAjZi8cSmvZ+k3zk4+eDEEUcP9myuR2J6V+/H6rne++v6ChO7EeHAEzqxQ" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui-standalone-preset.js" integrity="sha384-SiLF+uYBf9lVQW98s/XUYP14enXJN31bn0zu3BS1WFqr5hvnMF+w132WkE/v0uJw" crossorigin="anonymous"></script>
     <script>
         window.onload = function() {
             const ui = SwaggerUIBundle({
@@ -99,7 +99,7 @@ func (an *ApiNote) generateScalarHTML() string {
         data-url="/api-docs/openapi.json"
         data-configuration='{"showToolbar":"never","theme":"mars","hideClientButton":true,"customCss":":root { --scalar-font: ui-sans-serif, system-ui; --scalar-radius: 14px; --scalar-primary: 265 84% 54%; } [data-theme=\"dark\"] { --scalar-background-1: 230 15% 10%; --scalar-text-1: 0 0% 98%; }"}'
     ></script>
-    <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.89.0/dist/browser/standalone.js" integrity="sha384-xe2T/vWpnA8/GyHv6E94/qAF/Ajwj9UzVI2Q5fRon0voFzu5RRIIc+3+XDsFp5zB" crossorigin="anonymous"></script>
 </body>
 </html>`
 }

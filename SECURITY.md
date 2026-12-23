@@ -111,10 +111,16 @@ The built-in API testing interface is designed for development. For production:
 - Use environment-based configuration
 
 ```go
-if os.Getenv("ENVIRONMENT") == "production" {
-    // Disable or restrict API docs access
+config := notelink.Config{
+    // Turn the docs off completely in production...
+    DisableDocs: os.Getenv("ENVIRONMENT") == "production",
+    // ...or keep them and require authentication
+    DocsMiddleware: []fiber.Handler{myDocsAuth},
 }
 ```
+
+`/api-docs/metrics` and `/api-docs/indent` expose runtime metrics and the full route
+list, so they are off unless you set `EnableDebugRoutes: true`.
 
 ## Security Checklist for Deployments
 

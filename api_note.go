@@ -51,7 +51,9 @@ type ApiNote struct {
 // It initializes a Fiber application and sets up the "/api-docs" route for documentation.
 //
 // The config parameter defines the API's title, host, and other metadata.
-// The jwtSecret is used for JWT authentication middleware.
+// The jwtSecret is used for JWT authentication middleware. It may be empty only if
+// the built-in JWT middleware is not used; with an empty secret that middleware
+// rejects every request.
 //
 // Returns a pointer to the initialized ApiNote.
 func NewApiNote(config *Config, jwtSecret string) *ApiNote {
@@ -68,33 +70,9 @@ func NewApiNote(config *Config, jwtSecret string) *ApiNote {
 		customAuthMiddleware: []fiber.Handler{},
 		jwtSecret:            jwtSecret,
 	}
-	app.Get("/api-docs", func(c fiber.Ctx) error {
-		// Default to Scalar if DocsUI is empty or explicitly set to "scalar"
-		if apiNote.config.DocsUI == "" || apiNote.config.DocsUI == "scalar" {
-			return apiNote.ScalarUIHandler()(c)
-		} else if apiNote.config.DocsUI == "swagger" {
-			return apiNote.SwaggerUIHandler()(c)
-		}
-		// Fallback to original HTML handler for any other value
-		return apiNote.Handler()(c)
-	})
-
-	app.Get("/api-docs/metrics", monitor.New(monitor.Config{Title: "Service Metrics Page"}))
-
-	app.Get("/api-docs/indent", func(c fiber.Ctx) error {
-		data, err := json.MarshalIndent(app.GetRoutes(true), "", "  ")
-		if err != nil {
-			return c.Status(http.StatusInternalServerError).SendString("Error marshaling routes")
-		}
-		return c.Status(http.StatusOK).SendString(string(data))
-	})
-
-	// Serve OpenAPI JSON spec at /api-docs/openapi.json
-	app.Get("/api-docs/openapi.json", func(c fiber.Ctx) error {
-		spec := apiNote.GenerateOpenAPISpec()
-		c.Set("Content-Type", "application/json")
-		return c.JSON(spec)
-	})
+	if !config.DisableDocs {
+		apiNote.registerDocsRoutes()
+	}
 
 	// Serve favicon - try multiple possible locations
 	app.Get("/icon.png", func(c fiber.Ctx) error {
@@ -137,6 +115,44 @@ func NewApiNote(config *Config, jwtSecret string) *ApiNote {
 	})
 
 	return apiNote
+}
+
+// registerDocsRoutes serves the documentation pages under "/api-docs".
+func (an *ApiNote) registerDocsRoutes() {
+	app := an.app
+	for _, h := range an.config.DocsMiddleware {
+		app.Use("/api-docs", h)
+	}
+
+	app.Get("/api-docs", func(c fiber.Ctx) error {
+		// Default to Scalar if DocsUI is empty or explicitly set to "scalar"
+		if an.config.DocsUI == "" || an.config.DocsUI == "scalar" {
+			return an.ScalarUIHandler()(c)
+		} else if an.config.DocsUI == "swagger" {
+			return an.SwaggerUIHandler()(c)
+		}
+		// Fallback to original HTML handler for any other value
+		return an.Handler()(c)
+	})
+
+	if an.config.EnableDebugRoutes {
+		app.Get("/api-docs/metrics", monitor.New(monitor.Config{Title: "Service Metrics Page"}))
+
+		app.Get("/api-docs/indent", func(c fiber.Ctx) error {
+			data, err := json.MarshalIndent(app.GetRoutes(true), "", "  ")
+			if err != nil {
+				return c.Status(http.StatusInternalServerError).SendString("Error marshaling routes")
+			}
+			return c.Status(http.StatusOK).SendString(string(data))
+		})
+	}
+
+	// Serve OpenAPI JSON spec at /api-docs/openapi.json
+	app.Get("/api-docs/openapi.json", func(c fiber.Ctx) error {
+		spec := an.GenerateOpenAPISpec()
+		c.Set("Content-Type", "application/json")
+		return c.JSON(spec)
+	})
 }
 
 // Use adds one or more middleware handlers to be applied to all subsequent routes.
@@ -187,6 +203,10 @@ func (an *ApiNote) UseCustomAuth(middleware ...fiber.Handler) {
 //   - input: DocumentedRouteInput object containing method, path, description, responses,
 //     handler, params, schemasRequest, and schemasResponse
 //
+// If AuthRequired is explicitly true but neither UseJWT nor UseCustomAuth has been
+// called yet, the route is protected with the built-in JWT middleware. If no JWT
+// secret is configured either, an error is returned and the route is not registered.
+//
 // Example usage:
 //
 //	api.DocumentedRoute(notelink.DocumentedRouteInput{
@@ -229,6 +249,15 @@ func (an *ApiNote) DocumentedRoute(input *DocumentedRouteInput) error {
 		endpoint.AuthRequired = len(an.jwtMiddlewares) > 0 || len(an.customAuthMiddleware) > 0
 	}
 
+	// Never register a route that is marked as protected without protecting it
+	jwtMiddlewares := an.jwtMiddlewares
+	if endpoint.AuthRequired && len(jwtMiddlewares) == 0 && len(an.customAuthMiddleware) == 0 {
+		if an.jwtSecret == "" {
+			return fmt.Errorf("route %s %s requires authentication, but no auth middleware or JWT secret is configured", input.Method, input.Path)
+		}
+		jwtMiddlewares = []fiber.Handler{an.JWTMiddleware()}
+	}
+
 	if input.SchemasRequest != nil {
 		endpoint.RequestSchema = input.SchemasRequest
 	}
@@ -242,7 +271,7 @@ func (an *ApiNote) DocumentedRoute(input *DocumentedRouteInput) error {
 	handlers := []any{}
 	if endpoint.AuthRequired {
 		// Add JWT middlewares if present
-		for _, h := range an.jwtMiddlewares {
+		for _, h := range jwtMiddlewares {
 			handlers = append(handlers, h)
 		}
 		// Add custom auth middlewares if present
@@ -347,12 +376,18 @@ func (an *ApiNote) Handler() fiber.Handler {
 //
 // If the token is valid, it sets the "user_id" in the context from the token's "sub" claim.
 // If invalid or missing, it returns a 401 Unauthorized response.
+// If the configured jwtSecret is empty, it returns a 500 response for every request,
+// because tokens signed with an empty key could be forged by anyone.
 //
 // Example usage:
 //
 //	api.Use(api.JWTMiddleware())
 func (an *ApiNote) JWTMiddleware() fiber.Handler {
 	return func(c fiber.Ctx) error {
+		if an.jwtSecret == "" {
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"error": "Authentication is not configured"})
+		}
+
 		authHeader := c.Get("Authorization")
 		if authHeader == "" {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{"error": "Authorization header required"})
