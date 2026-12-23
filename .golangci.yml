@@ -75,7 +75,7 @@ formatters:
       simplify: true
     goimports:
       local-prefixes:
-        - github.com/canvas-tech-horizon/notelink
+        - github.com/dyna-coding/notelink
   exclusions:
     generated: lax
     paths:

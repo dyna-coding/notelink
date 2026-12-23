@@ -1,4 +1,4 @@
-module github.com/canvas-tech-horizon/notelink
+module github.com/dyna-coding/notelink
 
 go 1.26.0
 

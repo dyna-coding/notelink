@@ -29,7 +29,7 @@ By participating in this project, you agree to maintain a respectful and inclusi
 
 2. **Add Upstream Remote**
    ```bash
-   git remote add upstream https://github.com/canvas-tech-horizon/notelink.git
+   git remote add upstream https://github.com/dyna-coding/notelink.git
    ```
 
 3. **Create a Feature Branch**

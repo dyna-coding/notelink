@@ -23,7 +23,7 @@ Notelink is a Go package that simplifies API documentation generation and integr
 To use Notelink, ensure you have Go installed, then add it to your project:
 
 ```bash
-go get github.com/canvas-tech-horizon/notelink
+go get github.com/dyna-coding/notelink
 ```
 ## Dependencies
 Notelink requires the following dependencies:
@@ -49,7 +49,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/canvas-tech-horizon/notelink"
+	"github.com/dyna-coding/notelink"
 	"github.com/gofiber/fiber/v2"
 	"github.com/joho/godotenv"
 )
